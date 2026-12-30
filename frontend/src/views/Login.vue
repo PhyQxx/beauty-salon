@@ -4,21 +4,21 @@
     <div class="login-brand">
       <div class="brand-content">
         <div class="brand-logo">
-          <div class="logo-mark">美</div>
+          <div class="logo-mark"><SalonIcon name="brand" :size="58"/></div>
           <h1 class="brand-title">美容沙龙管理系统</h1>
         </div>
         <p class="brand-slogan">专业 · 优雅 · 高效</p>
         <div class="brand-features">
           <div class="feature-item">
-            <el-icon class="feature-icon"><Calendar /></el-icon>
+            <SalonIcon class="feature-icon" name="calendar" :size="22"/>
             <span>智能预约管理</span>
           </div>
           <div class="feature-item">
-            <el-icon class="feature-icon"><User /></el-icon>
+            <SalonIcon class="feature-icon" name="customer" :size="22"/>
             <span>客户关系维护</span>
           </div>
           <div class="feature-item">
-            <el-icon class="feature-icon"><TrendCharts /></el-icon>
+            <SalonIcon class="feature-icon" name="trend" :size="22"/>
             <span>数据驱动决策</span>
           </div>
         </div>
@@ -80,6 +80,7 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
+import SalonIcon from '@/components/SalonIcon.vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import Cookies from 'js-cookie'
@@ -128,7 +129,7 @@ const handleLogin = async () => {
 /* 左侧品牌区 */
 .login-brand {
   width: 55%;
-  background: linear-gradient(135deg, #e85d75 0%, #c94a61 50%, #a83d52 100%);
+  background: linear-gradient(135deg, #a95d74 0%, #89495d 50%, #784253 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -250,13 +251,13 @@ const handleLogin = async () => {
 .form-title {
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: #352b30;
   margin: 0 0 8px 0;
 }
 
 .form-subtitle {
   font-size: 15px;
-  color: #9ca3af;
+  color: #796a70;
   margin: 0 0 32px 0;
 }
 
@@ -274,11 +275,11 @@ const handleLogin = async () => {
   margin-top: 24px;
   text-align: center;
   font-size: 14px;
-  color: #9ca3af;
+  color: #796a70;
 }
 
 .login-footer a {
-  color: #e85d75;
+  color: #a95d74;
   text-decoration: none;
   font-weight: 500;
   margin-left: 4px;
@@ -297,4 +298,6 @@ const handleLogin = async () => {
     width: 100%;
   }
 }
+
+@media(max-width:800px){.login-brand{display:none}.login-form-panel{width:100%!important}.form-wrapper{max-width:420px;width:calc(100% - 36px)}}
 </style>

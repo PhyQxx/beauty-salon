@@ -1,6 +1,6 @@
 <template>
   <view class="service-card" @click="handleClick">
-    <view class="service-img">{{ getServiceIcon(service.category) }}</view>
+    <view class="service-img"><SalonIcon :name="service.category === 'facial' ? 'face' : service.category === 'body' ? 'leaf' : 'service'" :size="70"/></view>
     <view class="service-info">
       <view class="service-name">{{ service.name }}</view>
       <view class="service-desc" v-if="service.description">{{ service.description }}</view>
@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { getServiceIcon } from '@/utils/service'
+import SalonIcon from '@/components/salon-icon.vue'
 
 const props = defineProps({
   service: {

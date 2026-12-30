@@ -426,7 +426,7 @@ watch(viewMode, () => {
 
 .b-avatar {
   flex-shrink: 0;
-  background: #e85d75;
+  background: #a95d74;
   color: #fff;
   font-size: 14px;
 }

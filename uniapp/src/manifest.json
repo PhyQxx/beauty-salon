@@ -6,7 +6,7 @@
   "versionCode": "100",
   "transformPx": false,
   "h5": {
-    "title": "美丽人生美容店",
+    "title": "美悦沙龙",
     "router": {
       "mode": "hash"
     },
@@ -29,6 +29,8 @@
         "desc": "用于门店定位"
       }
     },
-    "requiredPrivateInfos": ["getLocation"]
+    "requiredPrivateInfos": [
+      "getLocation"
+    ]
   }
 }

@@ -1,166 +1,37 @@
-/* =============================================
-   Beauty Salon - Element Plus Custom Theme
-   Brand Color: #e85d75 (Coral Pink)
-   ============================================= */
+/* 雾粉轻奢 · 管理端全局语义变量与 Element Plus 主题 */
+html:root{
+ --bs-primary:#a95d74;--bs-primary-light:#f4e4e8;--bs-primary-dark:#89495d;--bs-secondary:#a77f51;--bs-success:#397050;--bs-warning:#996320;--bs-danger:#b24a57;--bs-info:#506b91;
+ --bs-text-primary:#352b30;--bs-text-regular:#62545b;--bs-text-secondary:#796a70;--bs-text-placeholder:#a39498;--bs-border-color:#eadfe0;--bs-bg-base:#f8f3f0;--bs-bg-white:#fffdfb;
+ --bs-shadow-sm:0 1px 3px #49303508;--bs-shadow-md:0 5px 18px #4930350c;--bs-shadow-lg:0 15px 38px #4930351a;--bs-shadow-pink:0 3px 10px #a95d741a;
+ --bs-transition-fast:all .15s ease;--bs-transition-base:all .2s ease;--bs-transition-slow:all .35s ease;
+ --bs-radius-sm:7px;--bs-radius-md:12px;--bs-radius-lg:16px;--bs-radius-xl:24px;
+ --el-color-primary:#a95d74;--el-color-primary-light-3:#c78e9e;--el-color-primary-light-5:#d9acb7;--el-color-primary-light-7:#ead0d7;--el-color-primary-light-8:#f0dce1;--el-color-primary-light-9:#f8ebef;--el-color-primary-dark-2:#89495d;
+ --el-color-success:#397050;--el-color-warning:#996320;--el-color-danger:#b24a57;--el-color-info:#506b91;
+ --el-color-success-light-9:#e7f3ea;--el-color-warning-light-9:#fbf0dd;--el-color-danger-light-9:#fce9eb;--el-color-info-light-9:#e7eef7;
+ --el-text-color-primary:#352b30;--el-text-color-regular:#62545b;--el-text-color-secondary:#796a70;--el-text-color-placeholder:#a39498;
+ --el-border-color:#eadfe0;--el-border-color-light:#efe5e4;--el-border-color-lighter:#f4ebea;--el-bg-color:#fffdfb;--el-bg-color-page:#f8f3f0;--el-fill-color-light:#f6e9ec;--el-fill-color-lighter:#fbf6f4;--el-fill-color-blank:#fffdfb;--el-border-radius-base:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--bs-text-primary);background:var(--bs-bg-base);-webkit-font-smoothing:antialiased}
+a{color:var(--bs-primary);text-decoration:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--bs-primary);outline-offset:3px}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#d8c5ca;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+.el-card{border:1px solid var(--bs-border-color)!important;border-radius:var(--bs-radius-md)!important;box-shadow:var(--bs-shadow-sm)!important;background:var(--bs-bg-white);min-width:0}
+.el-card__header{padding:15px 18px;font-weight:650;border-bottom:1px solid var(--bs-border-color)}
+.el-card__body{min-width:0}
+.el-table{--el-table-header-bg-color:#f6e9ec;--el-table-row-hover-bg-color:#fcf4f6;border-radius:8px;overflow:hidden}
+.el-table th.el-table__cell{background:#f6e9ec!important;color:var(--bs-text-regular);font-size:12px;font-weight:650}
+.el-table td.el-table__cell{padding:11px 0}
+.el-button{border-radius:8px;font-weight:550}.el-button--primary{box-shadow:var(--bs-shadow-pink)}
+.el-button--primary:hover{filter:brightness(1.04)}
+.el-input__wrapper,.el-select__wrapper,.el-textarea__inner{border-radius:8px;box-shadow:0 0 0 1px var(--bs-border-color) inset}
+.el-input__wrapper.is-focus,.el-select__wrapper.is-focused,.el-textarea__inner:focus{box-shadow:0 0 0 1px var(--bs-primary) inset!important}
+.el-dialog{max-width:calc(100vw - 28px);border-radius:16px!important;box-shadow:var(--bs-shadow-lg)!important;background:var(--bs-bg-white)}
+.el-dialog__header{padding:20px 22px 16px;border-bottom:1px solid var(--bs-border-color);margin-right:0}.el-dialog__title{font-weight:680;font-size:17px}.el-dialog__body{padding:20px 22px}.el-dialog__footer{border-top:1px solid var(--bs-border-color);padding:15px 22px}
+.el-tag{border-radius:6px!important;font-weight:600}.el-menu{border:0!important}.el-dropdown-menu{border-radius:10px!important;box-shadow:var(--bs-shadow-lg)!important}.el-dropdown-menu__item>.salon-icon{margin-right:8px}
+.el-pagination{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px;margin-top:16px}.el-form-item__label{font-weight:500;color:var(--bs-text-regular)}.el-message{border-radius:10px!important;box-shadow:var(--bs-shadow-lg)!important}
+.search-card{margin-bottom:16px!important}.search-card .el-card__body{padding:17px 18px 5px}.search-card .el-form-item{margin-right:14px;margin-bottom:12px}.table-card{margin-bottom:15px}.clearfix{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:650}.clearfix::after{display:none}.el-tabs__item.is-active{font-weight:650}
+@media(max-width:700px){.el-dialog{max-width:calc(100vw - 20px)}.el-pagination{justify-content:flex-start}.search-card .el-form-item{max-width:100%;margin-right:8px}.el-form-item{min-width:0}.el-table{max-width:100%}}
 
-/* ---- Element Plus Primary Color Override ---- */
-:root {
-  --el-color-primary: #e85d75;
-  --el-color-primary-light-3: #ef8a9d;
-  --el-color-primary-light-5: #f5b0bc;
-  --el-color-primary-light-7: #fad6dd;
-  --el-color-primary-light-8: #fce3e8;
-  --el-color-primary-light-9: #fef1f3;
-  --el-color-primary-dark-2: #c94a61;
-
-  /* ---- Brand Palette ---- */
-  --bs-primary: #e85d75;
-  --bs-primary-light: #fef1f3;
-  --bs-primary-dark: #c94a61;
-  --bs-secondary: #f5a623;
-  --bs-success: #52c41a;
-  --bs-warning: #faad14;
-  --bs-danger: #ff4d4f;
-  --bs-info: #4a90e2;
-
-  /* ---- Neutral Colors ---- */
-  --bs-text-primary: #1f2937;
-  --bs-text-regular: #4b5563;
-  --bs-text-secondary: #9ca3af;
-  --bs-text-placeholder: #d1d5db;
-  --bs-border-color: #e5e7eb;
-  --bs-bg-base: #f8fafc;
-  --bs-bg-white: #ffffff;
-
-  /* ---- Shadows ---- */
-  --bs-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --bs-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --bs-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --bs-shadow-pink: 0 4px 14px 0 rgba(232, 93, 117, 0.25);
-
-  /* ---- Transitions ---- */
-  --bs-transition-fast: all 0.15s ease;
-  --bs-transition-base: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --bs-transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* ---- Border Radius ---- */
-  --bs-radius-sm: 6px;
-  --bs-radius-md: 10px;
-  --bs-radius-lg: 16px;
-  --bs-radius-xl: 24px;
-}
-
-/* ---- Global Body ---- */
-body {
-  font-family: 'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: var(--bs-text-primary);
-  background-color: var(--bs-bg-base);
-}
-
-/* ---- Scrollbar Styling ---- */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-/* ---- Element Plus Component Overrides ---- */
-
-/* Card */
-.el-card {
-  border-radius: var(--bs-radius-md) !important;
-  border: 1px solid var(--bs-border-color) !important;
-  box-shadow: var(--bs-shadow-sm) !important;
-  transition: var(--bs-transition-base);
-}
-.el-card:hover {
-  box-shadow: var(--bs-shadow-md) !important;
-}
-
-/* Table */
-.el-table {
-  border-radius: var(--bs-radius-md);
-  overflow: hidden;
-}
-.el-table th.el-table__cell {
-  background-color: #f9fafb !important;
-  font-weight: 600;
-  color: var(--bs-text-primary);
-}
-
-/* Button Primary Glow */
-.el-button--primary {
-  box-shadow: var(--bs-shadow-pink);
-  transition: var(--bs-transition-base);
-}
-.el-button--primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px 0 rgba(232, 93, 117, 0.35);
-}
-
-/* Input */
-.el-input__wrapper {
-  border-radius: var(--bs-radius-sm) !important;
-  box-shadow: 0 0 0 1px var(--bs-border-color) inset !important;
-  transition: var(--bs-transition-base);
-}
-.el-input__wrapper:hover {
-  box-shadow: 0 0 0 1px var(--el-color-primary-light-3) inset !important;
-}
-.el-input__wrapper.is-focus {
-  box-shadow: 0 0 0 1px var(--el-color-primary) inset !important;
-}
-
-/* Dialog */
-.el-dialog {
-  border-radius: var(--bs-radius-lg) !important;
-  box-shadow: var(--bs-shadow-lg) !important;
-}
-
-/* Tag */
-.el-tag {
-  border-radius: var(--bs-radius-sm) !important;
-  font-weight: 500;
-}
-
-/* Menu */
-.el-menu {
-  border-right: none !important;
-}
-
-/* Dropdown */
-.el-dropdown-menu {
-  border-radius: var(--bs-radius-md) !important;
-  box-shadow: var(--bs-shadow-lg) !important;
-  border: 1px solid var(--bs-border-color) !important;
-}
-
-/* Pagination */
-.el-pagination {
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-/* Message */
-.el-message {
-  border-radius: var(--bs-radius-md) !important;
-  box-shadow: var(--bs-shadow-lg) !important;
-}
-
-/* Form */
-.el-form-item__label {
-  font-weight: 500;
-  color: var(--bs-text-regular);
-}
+/* 组件级变量由 Element Plus 定义，显式继承主题而非默认蓝色。 */
+.el-button--primary{--el-button-bg-color:var(--bs-primary);--el-button-border-color:var(--bs-primary);--el-button-hover-bg-color:#c78e9e;--el-button-hover-border-color:#c78e9e;--el-button-active-bg-color:var(--bs-primary-dark);--el-button-active-border-color:var(--bs-primary-dark);--el-button-disabled-bg-color:#d9acb7;--el-button-disabled-border-color:#d9acb7}
+.el-button.is-text.el-button--primary,.el-button.is-link.el-button--primary{color:var(--bs-primary);background:transparent;border-color:transparent}

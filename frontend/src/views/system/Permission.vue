@@ -18,9 +18,9 @@
     </el-card>
 
     <el-card class="table-card">
-      <div slot="header" class="clearfix">
+      <template #header><div class="clearfix">
         <span>权限分配</span>
-      </div>
+      </div></template>
 
       <el-row :gutter="20">
         <el-col :span="12">
@@ -49,9 +49,9 @@
     </el-card>
 
     <el-card class="table-card" style="margin-top: 16px;">
-      <div slot="header" class="clearfix">
+      <template #header><div class="clearfix">
         <span>全部权限树</span>
-      </div>
+      </div></template>
       <el-table :data="allPermissions" v-loading="loading" stripe row-key="id">
         <el-table-column prop="id" label="ID" width="80" />
         <el-table-column prop="name" label="权限名称" width="180" />

@@ -9,12 +9,15 @@ import request from '@/utils/request'
  * 分页查询预约列表
  * @param {object} params - 查询参数
  */
-export function getAppointmentList(params) {
-  return request({
+export async function getAppointmentList(params) {
+  const result = await request({
     url: '/appointment/list',
     method: 'get',
+    preservePagination: true,
     params
   })
+  const list = result?.records || result?.list || []
+  return { ...result, records: list.map(row => ({ ...row, appointmentTime: row.startTime || row.appointmentTime, serviceName: row.serviceItemName || row.serviceName })) }
 }
 
 /**

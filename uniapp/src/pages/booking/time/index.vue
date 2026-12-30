@@ -24,12 +24,14 @@
       <view v-if="!bookingStore.selectedDate" class="time-hint">
         <text>请先选择日期</text>
       </view>
+      <view v-else-if="slotError" class="time-hint" @click="fetchAvailableSlots(bookingStore.selectedDate)"><text>暂无法查询可预约时间，点击重试</text></view>
+      <view v-else-if="!loadingSlots && !timeSlots.length" class="time-hint"><text>当天暂无可预约时间</text></view>
       <view v-else class="time-grid">
         <view 
           v-for="time in timeSlots" 
-          :key="time"
+          :key="time.time"
           :class="['time-item', { 
-            selected: bookingStore.selectedTime === time,
+            selected: bookingStore.selectedTime === time.time,
             disabled: !time.available
           }]"
           @click="time.available && selectTime(time.time)"
@@ -72,25 +74,15 @@ import { getFutureDays } from '@/utils/datetime'
 const bookingStore = useBookingStore()
 
 const loadingSlots = ref(false)
-const bookedSlots = ref([])
+const availableSlots = ref([])
+const slotError = ref(false)
+let requestGeneration = 0
 
 // 生成日期列表（未来14天）
 const dateList = getFutureDays(14)
 
-// 基础时间段
-const baseTimeSlots = [
-  '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-  '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
-  '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30'
-]
-
-// 计算时间槽（标记已约）
-const timeSlots = computed(() => {
-  return baseTimeSlots.map(time => ({
-    time,
-    available: !bookedSlots.value.includes(time)
-  }))
-})
+// 后端返回的是可用时间段，不是已预约列表；仅展示真实可选项。
+const timeSlots = computed(() => availableSlots.value.map(time => ({ time, available: !loadingSlots.value })))
 
 function selectDate(date) {
   bookingStore.selectDate(date)
@@ -101,41 +93,37 @@ function selectTime(time) {
   bookingStore.selectTime(time)
 }
 
-// 监听日期变化，加载可用时间
-watch(() => bookingStore.selectedDate, async (newDate) => {
-  if (newDate && bookingStore.selectedBeautician) {
-    await fetchAvailableSlots(newDate)
-  }
-})
+// 日期变化时使旧响应失效，避免异步响应覆盖新日期。
+watch(() => bookingStore.selectedDate, (newDate) => {
+  if (newDate && bookingStore.selectedBeautician) fetchAvailableSlots(newDate)
+}, { immediate: true })
 
 async function fetchAvailableSlots(date) {
   if (!bookingStore.selectedBeautician?.id) return
-  
+  const generation = ++requestGeneration
   loadingSlots.value = true
-  bookedSlots.value = []
-  
+  slotError.value = false
+  availableSlots.value = []
+  bookingStore.selectTime('')
   try {
     const res = await getAvailableSlots({
       beauticianId: bookingStore.selectedBeautician.id,
-      date: date,
+      date,
       serviceDuration: bookingStore.totalDuration || 60
     })
-    
-    if (res.data && Array.isArray(res.data)) {
-      // 提取已约的时间段
-      bookedSlots.value = res.data.map(slot => slot.startTime || slot.time)
-    }
-  } catch (e) {
-    console.error('Failed to fetch available slots:', e)
-    // 模拟部分已约
-    bookedSlots.value = ['10:00', '14:00', '16:00']
+    if (generation !== requestGeneration) return
+    if (!Array.isArray(res.data)) throw new Error('时间段数据不可用')
+    availableSlots.value = [...new Set(res.data.filter(slot => slot.available === true || slot.available === 'true').map(slot => String(slot.startTime || '').slice(0, 5)).filter(time => /^\d{2}:\d{2}$/.test(time)))]
+  } catch {
+    if (generation !== requestGeneration) return
+    slotError.value = true
   } finally {
-    loadingSlots.value = false
+    if (generation === requestGeneration) loadingSlots.value = false
   }
 }
 
 function goNext() {
-  if (bookingStore.selectedDate && bookingStore.selectedTime) {
+  if (!loadingSlots.value && availableSlots.value.includes(bookingStore.selectedTime)) {
     uni.navigateTo({ url: '/pages/booking/confirm/index' })
   }
 }
@@ -143,7 +131,7 @@ function goNext() {
 
 <style lang="scss" scoped>
 .page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   background-color: var(--bg-light);
   padding-bottom: 200rpx;
 }
@@ -230,7 +218,7 @@ function goNext() {
   }
   
   &.disabled {
-    background: #f5f5f5;
+    background: #f8f3f0;
     color: #ccc;
     
     .time-unavailable {

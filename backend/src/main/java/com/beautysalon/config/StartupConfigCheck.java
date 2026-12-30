@@ -36,7 +36,7 @@ public class StartupConfigCheck implements ApplicationRunner {
             log.warn("============================================================");
             log.warn("【安全警告】JWT Secret 未设置或长度不足32位！");
             log.warn("当前系统使用不安全的默认密钥，生产环境极易被破解。");
-            log.warn("请务必通过环境变量 JWT_SECRET 设置强密钥（建议64位以上随机字符串）。");
+            log.warn("请务必通过环境变量 BEAUTY_SALON_JWT_SECRET 设置强密钥（建议64位以上随机字符串）。");
             log.warn("============================================================");
             hasWarning = true;
         }
@@ -45,7 +45,7 @@ public class StartupConfigCheck implements ApplicationRunner {
         if (!StringUtils.hasText(dbPassword)) {
             log.warn("============================================================");
             log.warn("【安全警告】数据库密码未设置！");
-            log.warn("请务必通过环境变量 DB_PASSWORD 设置数据库密码。");
+            log.warn("请务必通过环境变量 BEAUTY_SALON_DB_PASSWORD 设置数据库密码。");
             log.warn("============================================================");
             hasWarning = true;
         }
@@ -55,7 +55,7 @@ public class StartupConfigCheck implements ApplicationRunner {
             log.warn("============================================================");
             log.warn("【安全提示】Redis 密码未设置。");
             log.warn("如果 Redis 暴露在外网，建议设置密码。");
-            log.warn("可通过环境变量 REDIS_PASSWORD 配置。");
+            log.warn("可通过环境变量 BEAUTY_SALON_REDIS_PASSWORD 配置。");
             log.warn("============================================================");
             hasWarning = true;
         }
@@ -63,7 +63,7 @@ public class StartupConfigCheck implements ApplicationRunner {
         // 检查 Swagger
         if (swaggerEnabled) {
             log.info("Swagger 文档已启用，访问地址: /api/swagger-ui/");
-            log.info("生产环境建议通过环境变量 SWAGGER_ENABLED=false 禁用。");
+            log.info("生产环境建议通过环境变量 BEAUTY_SALON_SWAGGER_ENABLED=false 禁用。");
         }
 
         if (!hasWarning) {

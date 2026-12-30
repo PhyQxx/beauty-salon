@@ -7,7 +7,8 @@ const BASE_URL = 'http://localhost:8080/api'
 // 获取 token
 function getToken() {
   try {
-    return uni.getStorageSync('token') || ''
+    const token = uni.getStorageSync('token') || ''
+    return String(token).startsWith('mock_token_') ? '' : token
   } catch (e) {
     return ''
   }

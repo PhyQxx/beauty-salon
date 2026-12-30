@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="appointments.length === 0 && !loading" class="empty">
-        <text class="empty-icon">📋</text>
+        <SalonIcon class="empty-icon" name="calendar" :size="80"/>
         <text class="empty-text">暂无预约记录</text>
         <text class="empty-hint">快去预约服务吧</text>
       </view>
@@ -44,15 +44,15 @@
           
           <view class="appointment-details">
             <view class="detail-item">
-              <text class="detail-icon">🧑</text>
+              <SalonIcon class="detail-icon" name="person" :size="31"/>
               <text>{{ item.beauticianName || item.beautician?.name || '待分配' }}</text>
             </view>
             <view class="detail-item">
-              <text class="detail-icon">📅</text>
+              <SalonIcon class="detail-icon" name="calendar" :size="31"/>
               <text>{{ item.appointmentDate || item.date }}</text>
             </view>
             <view class="detail-item">
-              <text class="detail-icon">🕐</text>
+              <SalonIcon class="detail-icon" name="clock" :size="31"/>
               <text>{{ item.startTime || item.time }}</text>
             </view>
           </view>
@@ -74,15 +74,21 @@
 </template>
 
 <script setup>
+import SalonIcon from '@/components/salon-icon.vue'
 import { ref, onMounted } from 'vue'
 import { getAppointmentList, cancelAppointment as cancelApi } from '@/api/appointment'
+import { useMemberStore } from '@/store'
+const memberStore = useMemberStore()
 
 const tabs = [
   { key: 'all', name: '全部' },
-  { key: '0', name: '待服务' },
-  { key: '1', name: '服务中' },
-  { key: '2', name: '已完成' },
-  { key: '3', name: '已取消' }
+  { key: '0', name: '待确认' },
+  { key: '1', name: '已确认' },
+  { key: '2', name: '已到店' },
+  { key: '3', name: '服务中' },
+  { key: '4', name: '已完成' },
+  { key: '5', name: '已取消' },
+  { key: '6', name: '失约' }
 ]
 
 const activeTab = ref('all')
@@ -97,10 +103,12 @@ const noMore = ref(false)
 function getStatusText(status) {
   const map = {
     0: '待确认',
-    1: '服务中',
-    2: '已完成',
-    3: '已取消',
-    4: '失约'
+    1: '已确认',
+    2: '已到店',
+    3: '服务中',
+    4: '已完成',
+    5: '已取消',
+    6: '失约'
   }
   return map[status] || '未知'
 }
@@ -108,10 +116,12 @@ function getStatusText(status) {
 function getStatusClass(status) {
   const map = {
     0: 'pending',
-    1: 'processing',
-    2: 'completed',
-    3: 'cancelled',
-    4: 'no-show'
+    1: 'pending',
+    2: 'processing',
+    3: 'processing',
+    4: 'completed',
+    5: 'cancelled',
+    6: 'no-show'
   }
   return map[status] || 'pending'
 }
@@ -120,6 +130,7 @@ function getServices(item) {
   // 支持多种数据格式
   if (item.services) return item.services
   if (item.serviceItems) return item.serviceItems
+  if (item.serviceItemName) return [{ serviceName: item.serviceItemName }]
   if (item.serviceName) return [item]
   return []
 }
@@ -134,6 +145,11 @@ function changeTab(key) {
 
 async function fetchAppointments(reset = false) {
   if (loading.value) return
+  if (!memberStore.isLoggedIn || !memberStore.customerId) {
+    appointments.value = []
+    noMore.value = true
+    return
+  }
   
   if (reset) {
     page.value = 1
@@ -144,6 +160,7 @@ async function fetchAppointments(reset = false) {
   
   try {
     const params = {
+      customerId: memberStore.customerId,
       page: page.value,
       limit: limit.value
     }
@@ -165,9 +182,10 @@ async function fetchAppointments(reset = false) {
     }
   } catch (e) {
     console.error('Failed to fetch appointments:', e)
-    // 降级使用静态数据
+    // 请求失败时清空列表，不展示虚构记录
     if (reset) {
-      loadStaticAppointments()
+      appointments.value = []
+      noMore.value = true
     }
   } finally {
     loading.value = false
@@ -207,34 +225,6 @@ async function cancelAppointment(item) {
   })
 }
 
-function loadStaticAppointments() {
-  appointments.value = [
-    {
-      id: 1,
-      appointmentNo: 'BK20260502001',
-      status: 0,
-      beauticianName: '小林',
-      appointmentDate: '2026-05-03',
-      startTime: '14:00',
-      services: [
-        { serviceName: '面部深层清洁' },
-        { serviceName: '玻尿酸补水' }
-      ]
-    },
-    {
-      id: 2,
-      appointmentNo: 'BK20260501001',
-      status: 2,
-      beauticianName: '小王',
-      appointmentDate: '2026-05-01',
-      startTime: '10:00',
-      services: [
-        { serviceName: '日式美甲' }
-      ]
-    }
-  ]
-  noMore.value = true
-}
 
 onMounted(() => {
   fetchAppointments(true)
@@ -243,7 +233,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -274,6 +264,7 @@ onMounted(() => {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
 }
 
@@ -339,17 +330,17 @@ onMounted(() => {
       
       &.completed {
         background: #e6f7e6;
-        color: #52c41a;
+        color: #397050;
       }
       
       &.cancelled {
-        background: #f5f5f5;
+        background: #f8f3f0;
         color: #999;
       }
       
       &.no-show {
         background: #fff1f0;
-        color: #ff4d4f;
+        color: #b24a57;
       }
     }
   }
@@ -400,8 +391,8 @@ onMounted(() => {
       
       &.cancel {
         background: #fff;
-        color: #ff4d4f;
-        border: 1rpx solid #ff4d4f;
+        color: #b24a57;
+        border: 1rpx solid #b24a57;
       }
     }
   }

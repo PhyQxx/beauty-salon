@@ -11,7 +11,7 @@
           </view>
           <view class="member-detail">
             <text class="member-name">{{ memberData.name || '游客用户' }}</text>
-            <text class="member-phone">{{ memberData.phone || '点击登录享受更多权益' }}</text>
+            <text class="member-phone" @click="!memberStore.isLoggedIn && uni.navigateTo({url:'/pages/login/index'})">{{ memberData.phone || '点击前往会员登录' }}</text>
           </view>
         </view>
         <view class="member-level">
@@ -49,25 +49,25 @@
         <view class="benefit-grid">
           <view class="benefit-item">
             <view class="benefit-icon icon-discount">
-              <text>折</text>
+              <SalonIcon name="ticket" :size="38"/>
             </view>
             <text class="benefit-text">享受{{ getDiscount(memberData.memberLevel) }}折优惠</text>
           </view>
           <view class="benefit-item">
             <view class="benefit-icon icon-gift">
-              <text>礼</text>
+              <SalonIcon name="gift" :size="38"/>
             </view>
             <text class="benefit-text">生日专属礼包</text>
           </view>
           <view class="benefit-item">
             <view class="benefit-icon icon-vip">
-              <text>V</text>
+              <SalonIcon name="card" :size="38"/>
             </view>
             <text class="benefit-text">优先预约通道</text>
           </view>
           <view class="benefit-item">
             <view class="benefit-icon icon-star">
-              <text>星</text>
+              <SalonIcon name="heart" :size="38"/>
             </view>
             <text class="benefit-text">专属活动邀请</text>
           </view>
@@ -95,42 +95,42 @@
         <view class="menu-list">
           <view class="menu-item" @click="goToEdit">
             <view class="menu-icon-wrap icon-user">
-              <text>我</text>
+              <SalonIcon name="person" :size="38"/>
             </view>
             <text class="menu-text">个人信息</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" @click="goToAppointments">
             <view class="menu-icon-wrap icon-calendar">
-              <text>预</text>
+              <SalonIcon name="calendar" :size="38"/>
             </view>
             <text class="menu-text">预约记录</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" @click="goToOrders">
             <view class="menu-icon-wrap icon-order">
-              <text>单</text>
+              <SalonIcon name="order" :size="38"/>
             </view>
             <text class="menu-text">我的订单</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" @click="goToPointsDetail">
             <view class="menu-icon-wrap icon-points">
-              <text>分</text>
+              <SalonIcon name="trend" :size="38"/>
             </view>
             <text class="menu-text">积分明细</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" @click="showRecharge">
             <view class="menu-icon-wrap icon-recharge">
-              <text>充</text>
+              <SalonIcon name="wallet" :size="38"/>
             </view>
             <text class="menu-text">立即充值</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item logout" @click="handleLogout">
             <view class="menu-icon-wrap icon-logout">
-              <text>退</text>
+              <SalonIcon name="logout" :size="38"/>
             </view>
             <text class="menu-text">退出登录</text>
             <text class="menu-arrow">›</text>
@@ -199,6 +199,7 @@
 </template>
 
 <script setup>
+import SalonIcon from '@/components/salon-icon.vue'
 import { ref, computed, onMounted } from 'vue'
 import { getCustomerById, recharge } from '@/api/member'
 import { useMemberStore } from '@/store'
@@ -276,7 +277,7 @@ function goToAppointments() {
 }
 
 function goToOrders() {
-  uni.showToast({ title: '功能开发中', icon: 'none' })
+  uni.navigateTo({ url: '/pages/orders/index' })
 }
 
 function goToPoints() {
@@ -288,7 +289,7 @@ function goToBalance() {
 }
 
 function goToCoupons() {
-  uni.switchTab({ url: '/pages/coupons/index' })
+  uni.navigateTo({ url: '/pages/coupons/index' })
 }
 
 function goToPointsDetail() {
@@ -299,7 +300,7 @@ function handleLogout() {
   uni.showModal({
     title: '确认退出',
     content: '确定要退出登录吗？',
-    confirmColor: '#e85d75',
+    confirmColor: '#a95d74',
     success: (res) => {
       if (res.confirm) {
         memberStore.logout()
@@ -314,7 +315,8 @@ function handleLogout() {
 
 async function fetchMemberInfo() {
   try {
-    const customerId = uni.getStorageSync('customerId')
+    if (!memberStore.isLoggedIn) return
+    const customerId = memberStore.customerId || uni.getStorageSync('customerId')
     if (customerId) {
       const res = await getCustomerById(customerId)
       if (res.data) {
@@ -326,23 +328,11 @@ async function fetchMemberInfo() {
       }
     }
   } catch (e) {
-    loadStaticData()
+    memberData.value.id = null
+    uni.showToast({ title: '无法加载会员信息', icon: 'none' })
   }
 }
 
-function loadStaticData() {
-  memberData.value = {
-    id: 1,
-    name: '李女士',
-    phone: '138****8888',
-    avatar: '',
-    memberLevel: 2,
-    points: 1280,
-    balance: 588.00,
-    qrCode: ''
-  }
-  couponCount.value = 3
-}
 
 async function doRecharge() {
   const amount = rechargeAmount.value || parseFloat(customRechargeAmount.value) || 0
@@ -350,7 +340,7 @@ async function doRecharge() {
     uni.showToast({ title: '请选择或输入充值金额', icon: 'none' })
     return
   }
-  if (!memberData.value.id) {
+  if (!memberStore.isLoggedIn || !memberData.value.id) {
     uni.showToast({ title: '请先登录', icon: 'none' })
     return
   }
@@ -375,7 +365,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   background-color: var(--bg-light);
 }
 
@@ -573,7 +563,7 @@ onMounted(() => {
   align-items: center;
   gap: 16rpx;
   padding: 16rpx;
-  background: #f8fafc;
+  background: #f8f3f0;
   border-radius: 16rpx;
 
   .benefit-icon {
@@ -592,7 +582,7 @@ onMounted(() => {
     }
 
     &.icon-discount {
-      background: linear-gradient(135deg, #e85d75, #ff8a9b);
+      background: linear-gradient(135deg, #a95d74, #ca8f9f);
     }
     &.icon-gift {
       background: linear-gradient(135deg, #f5a623, #f7c948);
@@ -620,7 +610,7 @@ onMounted(() => {
   .qr-visual {
     width: 280rpx;
     height: 280rpx;
-    background: #f8fafc;
+    background: #f8f3f0;
     border-radius: 20rpx;
     display: flex;
     flex-direction: column;
@@ -631,7 +621,7 @@ onMounted(() => {
     transition: all 0.25s ease;
 
     &:active {
-      background: #fef1f3;
+      background: #f4e4e8;
       border-color: var(--primary-light);
     }
 
@@ -708,7 +698,7 @@ onMounted(() => {
     }
 
     &.icon-user {
-      background: linear-gradient(135deg, #e85d75, #ff8a9b);
+      background: linear-gradient(135deg, #a95d74, #ca8f9f);
     }
     &.icon-calendar {
       background: linear-gradient(135deg, #4a90e2, #7eb3f1);
@@ -717,13 +707,13 @@ onMounted(() => {
       background: linear-gradient(135deg, #f5a623, #f7c948);
     }
     &.icon-points {
-      background: linear-gradient(135deg, #52c41a, #7dd367);
+      background: linear-gradient(135deg, #397050, #7dd367);
     }
     &.icon-recharge {
       background: linear-gradient(135deg, #a855f7, #c084fc);
     }
     &.icon-logout {
-      background: linear-gradient(135deg, #9ca3af, #d1d5db);
+      background: linear-gradient(135deg, #796a70, #d8c5ca);
     }
   }
 
@@ -800,7 +790,7 @@ onMounted(() => {
     .qr-mock {
       width: 340rpx;
       height: 340rpx;
-      background: #f8fafc;
+      background: #f8f3f0;
       border-radius: 16rpx;
       padding: 30rpx;
       display: flex;
@@ -815,7 +805,7 @@ onMounted(() => {
         height: 100%;
 
         .qr-cell {
-          background: #e5e7eb;
+          background: #eadfe0;
           border-radius: 2rpx;
 
           &.filled {
@@ -851,7 +841,7 @@ onMounted(() => {
 
 .recharge-item {
   padding: 24rpx 12rpx;
-  background: #f8fafc;
+  background: #f8f3f0;
   border-radius: 16rpx;
   text-align: center;
   border: 2rpx solid transparent;
@@ -895,7 +885,7 @@ onMounted(() => {
   .recharge-input {
     width: 100%;
     height: 80rpx;
-    background: #f8fafc;
+    background: #f8f3f0;
     border-radius: 16rpx;
     padding: 0 24rpx;
     font-size: 28rpx;

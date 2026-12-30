@@ -28,9 +28,9 @@
 
     <!-- 数据表格 -->
     <el-card class="table-card">
-      <div slot="header" class="clearfix">
+      <template #header><div class="clearfix">
         <span>充值记录列表</span>
-      </div>
+      </div></template>
 
       <el-table :data="tableData" v-loading="loading" stripe>
         <el-table-column prop="id" label="ID" width="80" />

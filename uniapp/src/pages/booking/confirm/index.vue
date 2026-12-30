@@ -108,11 +108,12 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useBookingStore } from '@/store'
+import { useBookingStore, useMemberStore } from '@/store'
 import { createAppointment } from '@/api/appointment'
 import { getLevelText } from '@/utils/service'
 
 const bookingStore = useBookingStore()
+const memberStore = useMemberStore()
 
 const customerName = ref('')
 const customerPhone = ref('')
@@ -137,6 +138,15 @@ function calculateEndTime() {
 }
 
 async function submitBooking() {
+  if (submitting.value) return
+  if (!memberStore.isLoggedIn || !memberStore.customerId) {
+    uni.navigateTo({ url: '/pages/login/index' })
+    return
+  }
+  if (bookingStore.selectedServices.length !== 1 || !bookingStore.selectedBeautician?.id || !bookingStore.selectedDate || !bookingStore.selectedTime) {
+    uni.showToast({ title: '请先完成服务、美容师与时间选择', icon: 'none' })
+    return
+  }
   // 表单验证
   if (!customerName.value.trim()) {
     uni.showToast({ title: '请输入姓名', icon: 'none' })
@@ -151,10 +161,11 @@ async function submitBooking() {
   
   try {
     // 准备预约数据
-    // 如果选了多个服务，只传第一个（后端单服务设计）
+    // 确认单服务与后端单服务预约结构一致。
     const firstService = bookingStore.selectedServices[0]
     
     const appointmentData = {
+      customerId: memberStore.customerId,
       customerName: customerName.value,
       customerPhone: customerPhone.value,
       beauticianId: bookingStore.selectedBeautician?.id,
@@ -170,7 +181,7 @@ async function submitBooking() {
     const res = await createAppointment(appointmentData)
     
     if (res.success || res.code === 200) {
-      bookingStore.setAppointmentId(res.data?.id)
+      bookingStore.setAppointmentId(res.data?.id || res.data)
       showSuccess.value = true
     } else {
       throw new Error(res.message || '预约失败')
@@ -192,7 +203,7 @@ function goToAppointments() {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -200,6 +211,7 @@ function goToAppointments() {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
   padding-bottom: 200rpx;
 }

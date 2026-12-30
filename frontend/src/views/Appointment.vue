@@ -32,10 +32,10 @@
 
     <!-- 数据表格 -->
     <el-card class="table-card">
-      <div slot="header" class="clearfix">
+      <template #header><div class="clearfix">
         <span>预约列表</span>
         <el-button style="float: right;" type="primary" size="small" @click="handleAdd">新增预约</el-button>
-      </div>
+      </div></template>
 
       <!-- 状态流转说明 -->
       <el-alert

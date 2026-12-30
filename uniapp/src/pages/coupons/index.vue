@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="coupons.length === 0 && !loading" class="empty">
-        <text class="empty-icon">🎫</text>
+        <SalonIcon class="empty-icon" name="ticket" :size="80"/>
         <text class="empty-text">暂无优惠券</text>
         <text class="empty-hint">快去领取优惠券吧</text>
       </view>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup>
+import SalonIcon from '@/components/salon-icon.vue'
 import { ref, onMounted } from 'vue'
 import { getCouponList, getCustomerCoupons, receiveCoupon } from '@/api/coupon'
 
@@ -177,7 +178,8 @@ async function fetchCoupons(reset = false) {
   } catch (e) {
     console.error('Failed to fetch coupons:', e)
     if (reset) {
-      loadStaticCoupons()
+      coupons.value = []
+      noMore.value = true
     }
   } finally {
     loading.value = false
@@ -203,38 +205,6 @@ async function useCoupon(coupon) {
   uni.showToast({ title: '请到预约流程中使用', icon: 'none' })
 }
 
-function loadStaticCoupons() {
-  coupons.value = [
-    {
-      id: 1,
-      name: '新人专享券',
-      discountAmount: 50,
-      minAmount: 200,
-      description: '限首次预约使用',
-      status: 0,
-      expireTime: '2026-05-31'
-    },
-    {
-      id: 2,
-      name: '满减券',
-      discountAmount: 30,
-      minAmount: 100,
-      description: '全场通用',
-      status: 0,
-      expireTime: '2026-06-15'
-    },
-    {
-      id: 3,
-      name: '折扣券',
-      discountAmount: 20,
-      minAmount: 0,
-      description: '指定服务项目',
-      status: 1,
-      expireTime: '2026-04-30'
-    }
-  ]
-  noMore.value = true
-}
 
 onMounted(() => {
   fetchCoupons(true)
@@ -243,7 +213,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -274,6 +244,7 @@ onMounted(() => {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
 }
 
@@ -389,13 +360,13 @@ onMounted(() => {
         }
         
         &.used {
-          background: #f5f5f5;
+          background: #f8f3f0;
           color: #999;
         }
         
         &.expired {
           background: #fff1f0;
-          color: #ff4d4f;
+          color: #b24a57;
         }
       }
     }

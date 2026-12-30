@@ -1,11 +1,11 @@
 <template>
   <view class="page">
     <view class="header">
-      <text class="logo">💆 美丽人生</text>
+      <SalonIcon name="brand" :size="100"/><text class="logo">美悦沙龙</text>
       <text class="slogan">让您遇见更美的自己</text>
     </view>
     
-    <view class="form">
+    <view class="form"><view class="auth-notice">会员认证服务尚未接入，当前不能完成真实登录或注册。</view>
       <!-- Tab -->
       <view class="form-tabs">
         <view 
@@ -40,7 +40,7 @@
           placeholder="请输入密码"
         />
         <view class="input-suffix" @click="showPassword = !showPassword">
-          {{ showPassword ? '🙈' : '👁️' }}
+          {{ showPassword ? '隐藏' : '显示' }}
         </view>
       </view>
       
@@ -121,11 +121,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
-import { checkPhone } from '@/api/member'
-import { createCustomer, getCustomerById } from '@/api/member'
-import { useMemberStore } from '@/store'
-
-const memberStore = useMemberStore()
+import SalonIcon from '@/components/salon-icon.vue'
 
 const isLogin = ref(true)
 const showPassword = ref(false)
@@ -145,26 +141,7 @@ const form = reactive({
 let countdownTimer = null
 
 function sendCode() {
-  if (counting.value) return
-  
-  if (!form.phone || !/^1\d{10}$/.test(form.phone)) {
-    uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
-    return
-  }
-  
-  // 模拟发送验证码
-  uni.showToast({ title: '验证码已发送', icon: 'success' })
-  
-  counting.value = true
-  countdown.value = 60
-  
-  countdownTimer = setInterval(() => {
-    countdown.value--
-    if (countdown.value <= 0) {
-      clearInterval(countdownTimer)
-      counting.value = false
-    }
-  }, 1000)
+  uni.showToast({ title: '短信验证服务尚未接入', icon: 'none' })
 }
 
 async function handleSubmit() {
@@ -216,115 +193,17 @@ async function handleSubmit() {
 }
 
 async function handleLogin() {
-  // 模拟登录 - 实际应该调用后端验证
-  // 由于后端没有登录接口，这里模拟登录成功
-  uni.showLoading({ title: '登录中...' })
-  
-  try {
-    // 模拟登录请求
-    await new Promise(resolve => setTimeout(resolve, 800))
-    
-    // 模拟获取客户信息
-    const mockCustomer = {
-      id: 1,
-      name: form.phone.slice(-4) === '0000' ? '测试用户' : '用户',
-      phone: form.phone,
-      memberLevel: 1,
-      points: 100,
-      balance: 0
-    }
-    
-    // 保存登录状态
-    memberStore.setToken('mock_token_' + Date.now())
-    memberStore.setUserInfo(mockCustomer)
-    memberStore.setMemberInfo(mockCustomer)
-    uni.setStorageSync('customerId', mockCustomer.id)
-    
-    uni.hideLoading()
-    uni.showToast({ title: '登录成功', icon: 'success' })
-    
-    setTimeout(() => {
-      uni.navigateBack()
-    }, 1000)
-  } catch (e) {
-    uni.hideLoading()
-    uni.showToast({ title: '登录失败', icon: 'none' })
-  }
+  uni.showToast({ title: '会员登录服务尚未接入', icon: 'none' })
 }
 
 async function handleRegister() {
-  uni.showLoading({ title: '注册中...' })
-  
-  try {
-    // 调用后端注册接口
-    const res = await createCustomer({
-      name: form.name,
-      phone: form.phone,
-      password: form.password
-    })
-    
-    if (res.code === 200 || res.success) {
-      // 注册成功，自动登录
-      uni.showToast({ title: '注册成功', icon: 'success' })
-      
-      // 模拟登录
-      const mockCustomer = {
-        id: res.data || 1,
-        name: form.name,
-        phone: form.phone,
-        memberLevel: 1,
-        points: 50, // 新用户送积分
-        balance: 0
-      }
-      
-      memberStore.setToken('mock_token_' + Date.now())
-      memberStore.setUserInfo(mockCustomer)
-      memberStore.setMemberInfo(mockCustomer)
-      uni.setStorageSync('customerId', mockCustomer.id)
-      
-      setTimeout(() => {
-        uni.navigateBack()
-      }, 1000)
-    } else {
-      throw new Error(res.message || '注册失败')
-    }
-  } catch (e) {
-    uni.hideLoading()
-    // 如果后端接口不可用，模拟注册成功
-    if (e.message.includes('Failed') || e.message.includes('404')) {
-      simulateRegister()
-    } else {
-      uni.showToast({ title: e.message || '注册失败', icon: 'none' })
-    }
-  }
-}
-
-function simulateRegister() {
-  const mockCustomer = {
-    id: Date.now(),
-    name: form.name,
-    phone: form.phone,
-    memberLevel: 1,
-    points: 50,
-    balance: 0
-  }
-  
-  memberStore.setToken('mock_token_' + Date.now())
-  memberStore.setUserInfo(mockCustomer)
-  memberStore.setMemberInfo(mockCustomer)
-  uni.setStorageSync('customerId', mockCustomer.id)
-  
-  uni.showToast({ title: '注册成功', icon: 'success' })
-  
-  setTimeout(() => {
-    uni.navigateBack()
-  }, 1000)
+  uni.showToast({ title: '会员注册服务尚未接入', icon: 'none' })
 }
 
 function showAgreement() {
   uni.showModal({
     title: '用户协议',
-    content: '这里是用户协议内容...\n1. 用户需遵守相关规定\n2. 保护个人隐私\n3. 合理使用服务',
+    content: '正式用户协议尚未发布，请联系门店。',
     showCancel: false
   })
 }
@@ -340,7 +219,7 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   background: linear-gradient(180deg, var(--primary-light) 0%, #fff 50%);
   padding: 60rpx 40rpx;
 }
@@ -480,4 +359,6 @@ onUnmounted(() => {
     }
   }
 }
+
+.auth-notice{padding:20rpx;margin-bottom:18rpx;border-radius:14rpx;background:var(--primary-light);color:var(--text-regular);font-size:23rpx;line-height:1.65}
 </style>

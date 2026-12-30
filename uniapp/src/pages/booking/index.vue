@@ -1,12 +1,5 @@
 <template>
   <view class="page">
-    <!-- Header with back -->
-    <view class="page-header">
-      <view class="back-btn" @click="goBack">←</view>
-      <text class="header-title">选择服务</text>
-      <view class="header-placeholder"></view>
-    </view>
-    
     <!-- Tabs -->
     <view class="tabs">
       <view 
@@ -34,7 +27,7 @@
           :class="['service-item', { selected: bookingStore.isServiceSelected(service.id) }]"
           @click="toggleService(service)"
         >
-          <view class="service-icon">{{ getServiceIcon(service.category) }}</view>
+          <view class="service-icon"><SalonIcon :name="service.category==='facial'?'face':service.category==='body'?'leaf':'service'" :size="64"/></view>
           <view class="service-content">
             <view class="service-name">{{ service.name }}</view>
             <view class="service-desc">{{ service.description || '' }}</view>
@@ -48,6 +41,7 @@
           </view>
         </view>
         
+        <view v-if="!loading && !filteredServices.length" class="loading-more"><text>暂无可预约服务，请下拉刷新</text></view>
         <view v-if="loading" class="loading-more">
           <text>加载中...</text>
         </view>
@@ -63,7 +57,7 @@
       </view>
       <button 
         class="action-btn" 
-        :disabled="selectedCount === 0"
+        :disabled="selectedCount !== 1"
         @click="goNext"
       >
         下一步：选择美容师
@@ -76,7 +70,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useBookingStore } from '@/store'
 import { getServiceList, getServiceCategories } from '@/api/service'
-import { getServiceIcon, categoryNameMap } from '@/utils/service'
+import { categoryNameMap } from '@/utils/service'
+import SalonIcon from '@/components/salon-icon.vue'
 
 const bookingStore = useBookingStore()
 
@@ -121,18 +116,20 @@ function changeCategory(key) {
 }
 
 function toggleService(service) {
+  if (!bookingStore.isServiceSelected(service.id) && selectedCount.value > 0) {
+    uni.showToast({ title: '当前每次预约仅支持一个服务，请先取消已选服务', icon: 'none' })
+    return
+  }
   bookingStore.toggleService(service)
+  bookingStore.selectTime('')
 }
 
 function goNext() {
-  if (selectedCount.value > 0) {
+  if (selectedCount.value === 1) {
     uni.navigateTo({ url: '/pages/booking/beautician/index' })
   }
 }
 
-function goBack() {
-  uni.navigateBack()
-}
 
 // 加载分类
 async function fetchCategories() {
@@ -181,7 +178,8 @@ async function fetchServices(reset = false) {
     console.error('Failed to fetch services:', e)
     // 降级使用静态数据
     if (reset) {
-      loadStaticServices()
+      services.value = []
+      noMore.value = true
     }
   } finally {
     loading.value = false
@@ -200,17 +198,6 @@ async function onRefresh() {
   refreshing.value = false
 }
 
-function loadStaticServices() {
-  services.value = [
-    { id: 1, name: '面部深层清洁', category: 'facial', description: '深层清洁毛孔', price: 198, duration: 60 },
-    { id: 2, name: '玻尿酸补水', category: 'facial', description: '补水保湿', price: 268, duration: 45 },
-    { id: 3, name: '光子嫩肤', category: 'facial', description: '嫩白肌肤', price: 398, duration: 90 },
-    { id: 4, name: '日式美甲', category: 'nail', description: '精致美甲', price: 128, duration: 45 },
-    { id: 5, name: '睫毛延长', category: 'eye', description: '睫毛延长', price: 188, duration: 50 },
-    { id: 6, name: '身体按摩', category: 'body', description: '放松身心', price: 288, duration: 60 }
-  ]
-  noMore.value = true
-}
 
 onMounted(() => {
   fetchCategories()
@@ -220,7 +207,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -277,6 +264,7 @@ onMounted(() => {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
 }
 
@@ -361,7 +349,7 @@ onMounted(() => {
 
 .bottom-action {
   position: fixed;
-  bottom: 0;
+  bottom: var(--window-bottom, 0px);
   left: 0;
   right: 0;
   padding: 20rpx 32rpx;

@@ -71,7 +71,7 @@ function handleClick(e) {
   
   // Types
   &.btn-default {
-    background: #f5f5f5;
+    background: #f8f3f0;
     color: var(--text-dark);
   }
   
@@ -86,32 +86,32 @@ function handleClick(e) {
   }
   
   &.btn-success {
-    background: #52c41a;
+    background: #397050;
     color: #fff;
     
     &.plain {
       background: #e6f7e6;
-      color: #52c41a;
+      color: #397050;
     }
   }
   
   &.btn-warning {
-    background: #faad14;
+    background: #996320;
     color: #fff;
     
     &.plain {
       background: #fffbe6;
-      color: #faad14;
+      color: #996320;
     }
   }
   
   &.btn-danger {
-    background: #ff4d4f;
+    background: #b24a57;
     color: #fff;
     
     &.plain {
       background: #fff1f0;
-      color: #ff4d4f;
+      color: #b24a57;
     }
   }
   

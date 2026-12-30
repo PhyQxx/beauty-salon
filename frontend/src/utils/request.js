@@ -66,6 +66,9 @@ service.interceptors.response.use(
         ElMessage.error(res.message || '请求失败')
         return Promise.reject(new Error(res.message || '请求失败'))
       }
+      if (response.config.preservePagination && Array.isArray(res.data)) {
+        return { records: res.data, total: res.total ?? res.data.length }
+      }
       return res.data !== undefined ? res.data : res
     }
 

@@ -18,7 +18,7 @@ export const useMemberStore = defineStore('member', () => {
   const customerId = ref(null)
   
   // 是否已登录
-  const isLoggedIn = computed(() => !!token.value)
+  const isLoggedIn = computed(() => !!token.value && !token.value.startsWith('mock_token_'))
   
   // 初始化 - 从本地存储恢复
   function init() {
@@ -28,7 +28,8 @@ export const useMemberStore = defineStore('member', () => {
       const storedMember = uni.getStorageSync('memberInfo')
       const storedCustomerId = uni.getStorageSync('customerId')
       
-      if (storedToken) token.value = storedToken
+      if (storedToken && !String(storedToken).startsWith('mock_token_')) token.value = storedToken
+      else if (storedToken) return
       if (storedUser) userInfo.value = JSON.parse(storedUser)
       if (storedMember) memberInfo.value = JSON.parse(storedMember)
       if (storedCustomerId) customerId.value = storedCustomerId

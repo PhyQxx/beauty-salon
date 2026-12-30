@@ -156,13 +156,13 @@ function handleUse() {
         }
         
         &.used {
-          background: #f5f5f5;
+          background: #f8f3f0;
           color: #999;
         }
         
         &.expired {
           background: #fff1f0;
-          color: #ff4d4f;
+          color: #b24a57;
         }
       }
     }

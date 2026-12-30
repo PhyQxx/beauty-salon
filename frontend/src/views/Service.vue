@@ -26,10 +26,10 @@
 
     <!-- 数据表格 -->
     <el-card class="table-card">
-      <div slot="header" class="clearfix">
+      <template #header><div class="clearfix">
         <span>服务项目列表</span>
         <el-button style="float: right;" type="primary" size="small" @click="handleAdd">新增项目</el-button>
-      </div>
+      </div></template>
 
       <el-table :data="tableData" v-loading="loading" stripe>
         <el-table-column prop="id" label="ID" width="80" />

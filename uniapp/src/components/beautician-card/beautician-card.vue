@@ -2,7 +2,7 @@
   <view class="beautician-card" @click="handleClick">
     <view class="beautician-avatar">
       <image v-if="beautician.avatar" :src="beautician.avatar" mode="aspectFill" />
-      <text v-else>{{ getDefaultAvatar(beautician.gender) }}</text>
+      <SalonIcon v-else name="person" :size="66"/>
     </view>
     <view class="beautician-info">
       <view class="beautician-header">
@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import SalonIcon from '@/components/salon-icon.vue'
 const props = defineProps({
   beautician: {
     type: Object,
@@ -50,9 +51,6 @@ const props = defineProps({
 
 const emit = defineEmits(['click'])
 
-function getDefaultAvatar(gender) {
-  return gender === 1 ? '👨' : '👩'
-}
 
 function getLevelText(level) {
   const levels = { 1: '初级', 2: '中级', 3: '高级', 4: '首席' }

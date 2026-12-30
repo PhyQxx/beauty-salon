@@ -22,7 +22,7 @@
       @refresherrefresh="onRefresh"
     >
       <view v-if="orders.length === 0 && !loading" class="empty">
-        <text class="empty-icon">📦</text>
+        <SalonIcon class="empty-icon" name="order" :size="80"/>
         <text class="empty-text">暂无订单</text>
         <text class="empty-hint">快去预约服务吧</text>
       </view>
@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+import SalonIcon from '@/components/salon-icon.vue'
 import { ref, onMounted } from 'vue'
 import { getOrderByCustomerId, cancelOrder as cancelOrderApi } from '@/api/order'
 import { useMemberStore } from '@/store'
@@ -183,7 +184,8 @@ async function fetchOrders(reset = false) {
   } catch (e) {
     console.error('Failed to fetch orders:', e)
     if (reset) {
-      loadStaticOrders()
+      orders.value = []
+      noMore.value = true
     }
   } finally {
     loading.value = false
@@ -227,32 +229,6 @@ async function cancelOrder(order) {
   })
 }
 
-function loadStaticOrders() {
-  orders.value = [
-    {
-      id: 1,
-      orderNo: 'ORD20260502001',
-      status: 0,
-      totalAmount: 466,
-      createTime: '2026-05-02 10:30:00',
-      items: [
-        { name: '面部深层清洁', quantity: 1, price: 198 },
-        { name: '玻尿酸补水', quantity: 1, price: 268 }
-      ]
-    },
-    {
-      id: 2,
-      orderNo: 'ORD20260501001',
-      status: 2,
-      totalAmount: 398,
-      createTime: '2026-05-01 14:00:00',
-      items: [
-        { name: '光子嫩肤', quantity: 1, price: 398 }
-      ]
-    }
-  ]
-  noMore.value = true
-}
 
 onMounted(() => {
   fetchOrders(true)
@@ -261,7 +237,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -292,6 +268,7 @@ onMounted(() => {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
 }
 
@@ -357,11 +334,11 @@ onMounted(() => {
       
       &.completed {
         background: #e6f7e6;
-        color: #52c41a;
+        color: #397050;
       }
       
       &.cancelled {
-        background: #f5f5f5;
+        background: #f8f3f0;
         color: #999;
       }
       
@@ -371,7 +348,7 @@ onMounted(() => {
       }
       
       &.refunded {
-        background: #f5f5f5;
+        background: #f8f3f0;
         color: #999;
       }
     }

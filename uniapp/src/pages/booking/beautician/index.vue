@@ -10,7 +10,7 @@
         >
           <view class="beautician-avatar">
             <image v-if="beautician.avatar" :src="beautician.avatar" mode="aspectFill" />
-            <text v-else>{{ getDefaultAvatar(beautician.gender) }}</text>
+            <SalonIcon v-else name="person" :size="66"/>
           </view>
           <view class="beautician-info">
             <view class="beautician-header">
@@ -37,6 +37,7 @@
           </view>
         </view>
         
+        <view v-if="!loading && !beauticians.length" class="loading-more"><text>暂无可预约美容师，请稍后重试</text></view>
         <view v-if="loading" class="loading-more">
           <text>加载中...</text>
         </view>
@@ -62,7 +63,8 @@
 import { ref, onMounted } from 'vue'
 import { useBookingStore } from '@/store'
 import { getBeauticianList, getActiveBeauticians } from '@/api/beautician'
-import { getLevelText, getStars, getDefaultAvatar } from '@/utils/service'
+import { getLevelText, getStars } from '@/utils/service'
+import SalonIcon from '@/components/salon-icon.vue'
 
 const bookingStore = useBookingStore()
 
@@ -72,16 +74,6 @@ const page = ref(1)
 const limit = ref(20)
 const noMore = ref(false)
 
-function getDefaultAvatar(gender) {
-  if (gender === 1) return '👨'
-  return '👩'
-}
-
-function getStars(rating) {
-  const r = parseFloat(rating) || 5
-  const full = Math.floor(r)
-  return '★'.repeat(full) + '☆'.repeat(5 - full)
-}
 
 function getSpecialties(specialty) {
   if (!specialty) return []
@@ -128,7 +120,8 @@ async function fetchBeauticians(reset = false) {
     }
   } catch (e) {
     console.error('Failed to fetch beauticians:', e)
-    loadStaticBeauticians()
+    beauticians.value = []
+    noMore.value = true
   } finally {
     loading.value = false
   }
@@ -141,15 +134,6 @@ function loadMore() {
   }
 }
 
-function loadStaticBeauticians() {
-  beauticians.value = [
-    { id: 1, name: '小林', gender: 0, level: 3, rating: 4.9, serviceCount: 328, specialty: '面部护理,身体护理', introduction: '资深美容师，擅长各类面部护理' },
-    { id: 2, name: '小王', gender: 0, level: 2, rating: 4.8, serviceCount: 256, specialty: '美甲,美睫', introduction: '美甲美睫专家' },
-    { id: 3, name: '小李', gender: 0, level: 4, rating: 4.7, serviceCount: 189, specialty: '面部护理,抗衰', introduction: '首席美容师' },
-    { id: 4, name: '小张', gender: 0, level: 3, rating: 4.9, serviceCount: 412, specialty: '身体理疗,按摩', introduction: '理疗按摩专家' }
-  ]
-  noMore.value = true
-}
 
 onMounted(() => {
   fetchBeauticians(true)
@@ -158,7 +142,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .page {
-  height: 100vh;
+  height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
   display: flex;
   flex-direction: column;
   background-color: var(--bg-light);
@@ -166,6 +150,7 @@ onMounted(() => {
 
 .page-content {
   flex: 1;
+  min-height: 0;
   padding: 20rpx;
 }
 

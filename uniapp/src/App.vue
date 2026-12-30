@@ -24,10 +24,10 @@ export default {
 <style lang="scss">
 /* 全局样式 */
 page {
-  background-color: #f5f5f5;
+  background-color: #f8f3f0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 28rpx;
-  color: #333;
+  color: #352b30;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -37,22 +37,22 @@ page {
 }
 
 /* 颜色变量 */
-:root {
-  --primary: #e85d75;
-  --primary-light: #f8e4e7;
-  --primary-gradient: linear-gradient(135deg, #e85d75, #ff8a9b);
-  --primary-gradient-soft: linear-gradient(135deg, #f08a9d, #e85d75);
-  --success: #52c41a;
-  --warning: #faad14;
-  --danger: #ff4d4f;
+:root, page {
+  --primary: #a95d74;
+  --primary-light: #f4e4e8;
+  --primary-gradient: linear-gradient(135deg, #a95d74, #ca8f9f);
+  --primary-gradient-soft: linear-gradient(135deg, #c58d9f, #a95d74);
+  --success: #397050;
+  --warning: #996320;
+  --danger: #b24a57;
   --info: #4a90e2;
-  --text-dark: #1f2937;
-  --text-regular: #4b5563;
-  --text-gray: #9ca3af;
-  --text-light: #d1d5db;
-  --bg-light: #f5f5f5;
+  --text-dark: #352b30;
+  --text-regular: #62545b;
+  --text-gray: #796a70;
+  --text-light: #d8c5ca;
+  --bg-light: #f8f3f0;
   --bg-white: #ffffff;
-  --border: #e5e7eb;
+  --border: #eadfe0;
   --shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
@@ -70,7 +70,8 @@ page {
 
 /* 通用卡片 */
 .card {
-  background: #fff;
+  background: #fffdfb;
+  border: 1rpx solid var(--border);
   border-radius: 20rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
@@ -103,7 +104,7 @@ page {
 }
 
 .btn-default {
-  background: #f5f5f5;
+  background: #f8f3f0;
   color: var(--text-dark);
   border: none;
 }
@@ -134,4 +135,10 @@ button::after {
   animation: shimmer 1.5s infinite;
   border-radius: 8rpx;
 }
+</style>
+
+<style>
+/* ScrollView 默认 100% 宽度，统一盒模型防止内边距造成横向溢出。 */
+page, view, scroll-view, button, input, textarea, uni-page-body, uni-view, uni-scroll-view { box-sizing: border-box; }
+/* H5 使用窗口底部高度；小程序则为零。 */
 </style>

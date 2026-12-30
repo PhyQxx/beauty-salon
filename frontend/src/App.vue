@@ -20,12 +20,12 @@ html, body {
 }
 
 body {
-  font-family: 'Inter', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #1f2937;
-  background-color: #f8fafc;
+  color: var(--bs-text-primary);
+  background-color: var(--bs-bg-base);
 }
 
 #app {
@@ -33,6 +33,5 @@ body {
   height: 100%;
 }
 
-/* 引入 Inter 字体 */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 </style>
