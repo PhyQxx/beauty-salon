@@ -82,3 +82,12 @@ PC 本地端口 9084，Vite 把 /api 代理到 19084；如更改后端端口需�
 ## 开发说明
 
 后端 Controller、Service、Mapper 分层，使用 MyBatis-Plus 的实体与 Mapper；前端 `src/api/` 封装接口，`src/views/` 组织管理端页面、`src/styles/` 维护视觉主题。UniApp `src/pages/`、`src/store/`、`src/api/` 对应页面、状态和接口。设计及历史需求见 [PRD](PRD.md) 与 [DESIGN](DESIGN.md)，实际交付状态以 [功能手册](FEATURES.md) 为准。
+
+
+## Jpom 自动构建部署（2026-12-30）
+
+- main 推送或手动运行 GitHub Actions 触发后端、管理端两个独立 Jpom 构建。只使用仓库 Actions Secrets `JPOM_BACKEND_TRIGGER_URL`、`JPOM_FRONTEND_TRIGGER_URL`，不将触发令牌写入源码。
+- 后端正式端口 19084，Jpom 使用显式 JVM 端口及 `BEAUTY_SALON_*` 专属运行环境变量；独立 Redis DB 14；生产数据库为已存在的 beauty_salon，专属 DB 账号仅拥有本库 DML 权限。
+- Jpom 后端发布 JAR 后自动重启，管理端发布静态 dist。前端以同源 /api 反代后端。不要修改全局 SERVER_PORT。
+- 移动端 H5/微信小程序仍独立构建：当前移动端 API 本地地址需专门调整后才能正式发布；不纳入本次 Jpom 自动发布。
+- 上述配置不会执行数据库初始化或合成业务测试数据，发布结果以 Jpom 记录及实际服务检查为准。
